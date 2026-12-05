@@ -101,3 +101,21 @@ def test_gpu_instance_names():
     })
     assert per_pid == {1234: 40.0, 77: 30.0}
     assert total == 70.0
+
+
+def test_old_vrchat_log_is_not_mistaken_for_the_current_session(tmp_path):
+    (tmp_path / "output_log_2025-01-31_21-00-00.txt").write_text(VRC, encoding="utf-8")
+    log = vrchat.VRChatLog(str(tmp_path))
+    log.poll(time.time(), running=False)
+    assert log.world is None and log.players is None
+
+
+def test_steamvr_repeated_errors_with_different_tails_collapse(tmp_path):
+    f = tmp_path / "vrserver.txt"
+    f.write_text("")
+    logs = steamvr.SteamVRLogs(str(tmp_path))
+    assert logs.poll(99.0) == []
+    with open(f, "a") as fh:
+        for i in range(6):
+            fh.write("10:00:01.%d [Error] - [Input] LoadActionManifest failed. Could not find action manifest file at C:/some/long/path/number%d\n" % (i, i))
+    assert len(logs.poll(100.0)) == 1

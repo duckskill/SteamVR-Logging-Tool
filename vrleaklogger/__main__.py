@@ -135,7 +135,8 @@ def run(args):
             sys_row = system.sample(dt)
             sys_row.update(gpu_sys)
             if vrchat:
-                for ts, kind, label, detail in vrchat.poll(start):
+                vrc_running = any(n.lower() == "vrchat.exe" for n in proc_rows)
+                for ts, kind, label, detail in vrchat.poll(start, vrc_running):
                     store.add_event(ts, kind, label, detail)
                     world_noted = world_noted or kind == "world"
                 if not world_noted and vrchat.world:

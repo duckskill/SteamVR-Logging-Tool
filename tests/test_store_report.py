@@ -98,3 +98,10 @@ def test_windows_specific_readings():
     values = q.read(r"\Process(*)\Private Bytes")
     assert len(values) > 5 and values.get("_Total", 0) > 0
     q.close()
+
+
+def test_tracked_set_stays_small():
+    sampler = ProcessSampler(top_n=3)
+    for _ in range(4):
+        sampler.sample(1.0)
+    assert len(sampler.sticky) <= 3 + 4 + 3

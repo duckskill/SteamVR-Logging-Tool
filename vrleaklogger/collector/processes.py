@@ -121,11 +121,12 @@ class ProcessSampler:
         # Decide what gets its own row: catalog processes always, plus the biggest others.
         def rank(field, count):
             rest = [(agg.get(field) or 0, name) for name, agg in by_name.items()
-                    if name.lower() not in self.sticky and not catalog.group_of(name)]
+                    if not catalog.group_of(name)]
             return [name for v, name in sorted(rest, reverse=True)[:count] if v > 0]
 
+        # Once tracked a process stays tracked, so its history has no holes.
         for name in rank("private", self.top_n) + rank("gpu_ded", 4) + rank("cpu", 3):
-            if len(self.sticky) < self.max_tracked:
+            if name.lower() not in self.sticky and len(self.sticky) < self.max_tracked:
                 self.sticky[name.lower()] = "Other apps"
 
         out, other = {}, {"n": 0}

@@ -97,9 +97,11 @@ class VRChatLog:
             return ts, "error", "VRChat: " + msg[:80], ""
         return None
 
-    def poll(self, session_start=0.0):
+    def poll(self, session_start=0.0, running=True):
         """Return new events. On first sight of a log file its history is replayed to learn the
-        current world and player count, but only events after `session_start` are returned."""
+        current world and player count, but only events after `session_start` are returned.
+        Pass running=False while VRChat is not running: the newest log then belongs to an
+        earlier session, so its world and player count are not carried over."""
         events = []
         now = time.time()
         if now - self._last_scan > 10 or self.tail is None:
@@ -118,4 +120,6 @@ class VRChatLog:
                 ev = self._parse(line)
                 if ev and ev[0] >= session_start:
                     events.append(ev)
+        if not running:
+            self.world = self.players = None
         return events

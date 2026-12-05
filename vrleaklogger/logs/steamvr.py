@@ -26,7 +26,7 @@ _PATTERNS = [
     (re.compile(r"Unable to load driver (\S+)"), "error", "SteamVR: driver {1} failed to load"),
     (re.compile(r"Loaded server driver (\S+)"), "steamvr", "SteamVR: driver {1} loaded"),
     (re.compile(r"\[Status Alert\] (.*)"), "error", "SteamVR alert: {1}"),
-    (re.compile(r"Refusing connect from (\S+)"), "error", "SteamVR refused {1}"),
+    (re.compile(r"Refusing connect from"), "error", "SteamVR refused an app connection"),
     (re.compile(r"Connection inactive for"), "error", "SteamVR: headset link stalled"),
     (re.compile(r"Process (\S+) \(\d+\) disconnected"), "steamvr", "SteamVR: {1} disconnected"),
 ]
@@ -93,9 +93,11 @@ class SteamVRLogs:
                 if not hit:
                     continue
                 kind, label = hit
-                # The same message can repeat every frame; keep one per minute.
-                if now - self._recent.get(label, 0) < 60:
+                # The same message can repeat every frame (often differing only in a path
+                # at the end); keep one per five minutes.
+                key = label[:48]
+                if now - self._recent.get(key, -1e9) < 300:
                     continue
-                self._recent[label] = now
+                self._recent[key] = now
                 events.append((now, kind, label, name))
         return events[:20]
