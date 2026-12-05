@@ -1,3 +1,5 @@
+100% vibe coded project. I do not care. Just needed a simple tool. (Fable 5.2)
+
 # VR Leak Logger
 
 Records what Windows, SteamVR and VRChat are using over a long session, shows it in an
