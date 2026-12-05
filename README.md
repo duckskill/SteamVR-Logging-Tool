@@ -8,8 +8,8 @@ doing it, and with which resource?"**
 
 ## Using it
 
-1. Download `VRLeakLogger.exe` (from the repository's **Actions** tab: open the latest *Build*
-   run and download the `VRLeakLogger` artifact).
+1. Download `VRLeakLogger.exe` from the
+   [latest release](https://github.com/duckskill/SteamVR-Logging-Tool/releases/latest).
 2. Double-click it **before** starting SteamVR / VRChat. A console window opens and the dashboard
    appears in your browser at `http://127.0.0.1:8777/`.
 3. Play as usual. Leave the console window open. The longer the session, the clearer the answer;

@@ -2,10 +2,13 @@ name: Build
 
 on:
   push:
+    branches: ["**"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # needed only to attach the exe to a published release
 
 jobs:
   windows-exe:
@@ -37,6 +40,12 @@ jobs:
         with:
           name: VRLeakLogger
           path: dist/VRLeakLogger.exe
+      - name: Attach exe to the release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/VRLeakLogger.exe --clobber --repo "${{ github.repository }}"
       - uses: actions/upload-artifact@v4
         with:
           name: smoke-output
