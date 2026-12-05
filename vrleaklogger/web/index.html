@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VR Leak Logger</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div class="viz-root" id="app">
+  <header class="top">
+    <div class="brand">
+      <h1>VR Leak Logger</h1>
+      <span id="mode" class="pill"></span>
+      <span id="sessionInfo" class="muted"></span>
+    </div>
+    <div class="actions">
+      <button id="exportBtn" class="btn" hidden>Export report</button>
+    </div>
+  </header>
+
+  <div id="headline" class="headline" role="status"></div>
+
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+
+  <div class="filters" id="filters">
+    <span class="muted">Time range</span>
+    <div class="seg" id="rangeSeg" role="group" aria-label="Time range"></div>
+    <span class="muted hint">Drag on any chart to zoom, double-click to reset.</span>
+    <label class="check"><input type="checkbox" id="showEvents" checked> Show events on charts</label>
+  </div>
+
+  <main id="content"></main>
+  <footer class="muted" id="footer"></footer>
+  <div id="tooltip" class="tooltip" hidden></div>
+</div>
+<script>/*__UPLOT__*/</script>
+<script>window.__EMBED__ = /*__DATA__*/null;</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

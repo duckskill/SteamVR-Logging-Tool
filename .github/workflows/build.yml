@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install -r requirements.txt pytest pyinstaller
+      - name: Tests
+        run: python -m pytest -q
+      - name: Build exe
+        run: >
+          pyinstaller --onefile --console --name VRLeakLogger
+          --add-data "vrleaklogger/web;vrleaklogger/web" run.py
+      - name: Smoke-run the exe
+        shell: pwsh
+        run: |
+          ./dist/VRLeakLogger.exe --duration 15 --interval 2 --no-browser --out smoke
+          if ($LASTEXITCODE -ne 0) { throw "logger exited with $LASTEXITCODE" }
+          $report = Get-ChildItem smoke -Filter report-*.html
+          if (-not $report -or $report.Length -lt 100000) { throw "report missing or too small" }
+          Get-Content (Get-ChildItem smoke -Filter diagnostics-*.txt).FullName
+          ./dist/VRLeakLogger.exe demo -o smoke/demo-report.html
+          if ($LASTEXITCODE -ne 0) { throw "demo exited with $LASTEXITCODE" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VRLeakLogger
+          path: dist/VRLeakLogger.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke-output
+          path: |
+            smoke/*.html
+            smoke/*.txt
